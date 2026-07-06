@@ -1,0 +1,240 @@
+{
+  "manifestVersion": 1,
+  "generatedAt": "2026-07-05",
+  "forms": {
+    "I-765": {
+      "whereToFileUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization",
+      "onlineFilingUrl": "https://www.uscis.gov/file-online",
+      "sourcePageLastUpdated": "2026-03-03",
+      "filingAddresses": [
+        {
+          "categories": [
+            "(c)(8)"
+          ],
+          "abcMember": false,
+          "uspsAddress": "USCIS\nAttn: I-765 C08\nP.O. Box 650888\nDallas, TX 75265-0888",
+          "courierAddress": "USCIS\nAttn: I-765 C08 (Box 650888)\n2501 S. State Hwy. 121 Business\nSuite 400\nLewisville, TX 75067-8003",
+          "note": {
+            "en": "Important: asylum applicants may not submit Form I-765 until Form I-589 has been pending at least 150 days. USCIS rejects earlier filings as premature.",
+            "es": "Importante: los solicitantes de asilo no pueden enviar el Formulario I-765 hasta que su Formulario I-589 lleve al menos 150 días pendiente. USCIS rechaza como prematuras las solicitudes enviadas antes."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
+        },
+        {
+          "categories": [
+            "(c)(8)"
+          ],
+          "abcMember": true,
+          "referOnly": true,
+          "note": {
+            "en": "As an ABC class member you must follow the special filing instructions in your \"Notice 5\" letter and mail your forms to the location that letter indicates.",
+            "es": "Como miembro del grupo ABC, debe seguir las instrucciones especiales de su carta \"Notice 5\" y enviar sus formularios a la dirección que indica esa carta."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/humanitarian/refugees-and-asylum/asylum/american-baptist-churches-v-thornburgh-abc-settlement-agreement"
+        },
+        {
+          "categories": [
+            "(c)(3)(A)",
+            "(c)(3)(B)",
+            "(c)(3)(C)",
+            "(c)(3)(ii)",
+            "(c)(3)(iii)"
+          ],
+          "uspsAddress": "USCIS\nAttn: I-765 C03\nP.O. Box 805373\nChicago, IL 60680-5374",
+          "courierAddress": "USCIS\nAttn: I-765 C03 (Box 805373)\n131 South Dearborn - 3rd Floor\nChicago, IL 60603-5517",
+          "note": {
+            "en": "This address applies when filing Form I-765 by itself (not together with Form I-907 premium processing).",
+            "es": "Esta dirección aplica cuando presenta el Formulario I-765 solo (no junto con el Formulario I-907 de procesamiento premium)."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
+        },
+        {
+          "categories": [
+            "(c)(26)"
+          ],
+          "byReceiptPrefix": {
+            "EAC,LIN,MCT": {
+              "uspsAddress": "USCIS\nAttn: H4\nP.O. Box 660921\nDallas, TX 75266-0921",
+              "courierAddress": "USCIS\nAttn: H4 (Box 660921)\n2501 S. State Hwy. 121 Business\nSuite 400\nLewisville, TX 75067-8003"
+            },
+            "WAC,SRC,IOE": {
+              "uspsAddress": "USCIS\nAttn: H4\nP.O. Box 20400\nPhoenix, AZ 85036-0400",
+              "courierAddress": "USCIS\nAttn: H4 (Box 20400)\n2108 E. Elliot Rd.\nTempe, AZ 85284-1806"
+            }
+          },
+          "note": {
+            "en": "The filing address depends on the first three letters of the receipt number on your H-1B spouse's most recent Form I-797 for Form I-129.",
+            "es": "La dirección depende de las primeras tres letras del número de recibo del Formulario I-797 más reciente (para el Formulario I-129) de su cónyuge H-1B."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
+        },
+        {
+          "categories": [
+            "(a)(2)",
+            "(a)(14)",
+            "(a)(15)"
+          ],
+          "uspsAddress": "USCIS\nAttn: V & L\nP.O. Box 7219\nChicago, IL 60680-7219",
+          "courierAddress": "USCIS\nAttn: V & L (Box 7219)\n131 South Dearborn-3rd Floor\nChicago, IL 60603-5517",
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
+        },
+        {
+          "categories": [
+            "(c)(22)"
+          ],
+          "uspsAddress": "USCIS\nAttn: AOS\nP.O. Box 805887\nChicago, IL 60680",
+          "courierAddress": "USCIS\nAttn: AOS (Box 805887)\n131 South Dearborn-3rd Floor\nChicago, IL 60603-5517",
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
+        },
+        {
+          "categories": [
+            "(c)(37)"
+          ],
+          "uspsAddress": "USCIS\nAttn: I-765 C37\nP.O. Box 650455\nDallas, TX 75265-0455",
+          "courierAddress": "USCIS\nAttn: I-765 C37 (Box 650455)\n2501 S. State Highway 121 Business Suite 400\nLewisville, TX 75067-8003",
+          "note": {
+            "en": "This address is for renewal or replacement only; the initial filing period ended Aug. 17, 2020.",
+            "es": "Esta dirección es solo para renovación o reemplazo; el plazo para la solicitud inicial terminó el 17 de agosto de 2020."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
+        },
+        {
+          "categories": [
+            "(a)(3)",
+            "(a)(4)",
+            "(a)(5)",
+            "(a)(6)",
+            "(a)(7)",
+            "(a)(8)",
+            "(a)(9)",
+            "(a)(13)",
+            "(a)(17)",
+            "(a)(18)",
+            "(c)(2)",
+            "(c)(5)",
+            "(c)(6)",
+            "(c)(12)",
+            "(c)(17)(i)",
+            "(c)(17)(ii)",
+            "(c)(17)(iii)",
+            "(c)(20)",
+            "(c)(35)",
+            "(c)(36)"
+          ],
+          "referOnly": true,
+          "note": {
+            "en": "For your category, the filing address depends on the state where you live. Find it on the official USCIS lockbox chart.",
+            "es": "Para su categoría, la dirección depende del estado donde vive. Encuéntrela en la tabla oficial de USCIS (enlace abajo)."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/uscis-lockbox-filing-locations-chart"
+        },
+        {
+          "categories": [
+            "(a)(10)",
+            "(c)(11)",
+            "(c)(16)",
+            "(c)(18)"
+          ],
+          "referOnly": true,
+          "note": {
+            "en": "For your category, the filing address depends on the state where you live. Find it on the official USCIS lockbox chart.",
+            "es": "Para su categoría, la dirección depende del estado donde vive. Encuéntrela en la tabla oficial de USCIS (enlace abajo)."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/uscis-lockbox-filing-locations-chart-for-certain-family-based-forms"
+        },
+        {
+          "categories": [
+            "(a)(16)",
+            "(a)(19)",
+            "(a)(20)",
+            "(c)(25)",
+            "(c)(31)",
+            "(c)(40)"
+          ],
+          "referOnly": true,
+          "note": {
+            "en": "Forms connected with VAWA, T, or U cases have their own filing locations based on where you live. Find yours on the official page.",
+            "es": "Los formularios relacionados con casos VAWA, T o U tienen sus propias direcciones según donde vive. Encuentre la suya en la página oficial."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/Certain-VAWA-T-U-Filing-Locations"
+        },
+        {
+          "categories": [
+            "(a)(12)",
+            "(c)(19)"
+          ],
+          "referOnly": true,
+          "note": {
+            "en": "TPS filing locations depend on your country's Federal Register notice, and online filing may be available for your country. Check the official TPS page.",
+            "es": "Las direcciones para TPS dependen del aviso del Registro Federal de su país, y la presentación en línea puede estar disponible para su país. Consulte la página oficial de TPS."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/humanitarian/temporary-protected-status"
+        },
+        {
+          "categories": [
+            "(a)(11)"
+          ],
+          "referOnly": true,
+          "note": {
+            "en": "DED filing instructions depend on the covered country. See the official USCIS humanitarian pages.",
+            "es": "Las instrucciones para DED dependen del país cubierto. Consulte las páginas humanitarias oficiales de USCIS."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/humanitarian"
+        },
+        {
+          "categories": [
+            "(c)(9)",
+            "(c)(10)",
+            "(c)(14)",
+            "(c)(24)"
+          ],
+          "referOnly": true,
+          "note": {
+            "en": "For your category, the exact filing address depends on details of your underlying case. Find your exact situation on the official USCIS page.",
+            "es": "Para su categoría, la dirección exacta depende de los detalles de su caso. Busque su situación exacta en la página oficial de USCIS (enlace abajo)."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
+        },
+        {
+          "categories": [
+            "(c)(1)",
+            "(c)(4)",
+            "(c)(7)"
+          ],
+          "referOnly": true,
+          "note": {
+            "en": "Your category does not mail Form I-765 to a USCIS lockbox: it is submitted through your diplomatic mission / organization. See the official page for the exact process.",
+            "es": "Su categoría no envía el Formulario I-765 a un lockbox de USCIS: se presenta a través de su misión diplomática u organización. Vea el proceso exacto en la página oficial."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
+        },
+        {
+          "categories": [
+            "default"
+          ],
+          "referOnly": true,
+          "note": {
+            "en": "Find the exact filing address for your category on the official USCIS page.",
+            "es": "Encuentre la dirección exacta para su categoría en la página oficial de USCIS (enlace abajo)."
+          },
+          "lastVerifiedDate": "2026-07-05",
+          "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
+        }
+      ]
+    }
+  }
+}
