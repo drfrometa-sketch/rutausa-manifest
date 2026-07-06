@@ -529,7 +529,17 @@
           "lastVerifiedDate": "2026-07-06",
           "officialSourceUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization"
         }
-      ]
+      ],
+      "edition": "08/21/25"
+    },
+    "I-485": {
+      "edition": "01/20/25",
+      "ombExpires": "2027-10-31",
+      "formUrl": "https://www.uscis.gov/sites/default/files/document/forms/i-485.pdf",
+      "instructionsUrl": "https://www.uscis.gov/sites/default/files/document/forms/i-485instr.pdf",
+      "formSha256": "7c8e1c5242d680b2bc0bfa7d8026e0c3fc8e32bbe52c55648fb5078703122423",
+      "whereToFileUrl": "https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-485-application-to-register-permanent-residence-or-adjust-status",
+      "note": "Form build in progress; filing addresses not yet seeded — the app must fail safe to whereToFileUrl."
     }
   }
 }
