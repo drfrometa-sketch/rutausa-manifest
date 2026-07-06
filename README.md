@@ -24,36 +24,56 @@ an app release** — the app never hardcodes them.
 
 ## Maintenance workflow (do this on a regular schedule)
 
-1. Open the official page:
-   [Direct Filing Addresses for Form I-765](https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization)
-2. Compare every address in `manifest.json` against the page.
-3. Edit `manifest.json` **here on github.com** (pencil icon) — fix anything
-   that changed, and update each checked entry's `lastVerifiedDate`
-   (YYYY-MM-DD). Commit. Done — the app picks it up, no deploy needed.
-4. If USCIS announces online filing for more categories, set
-   `"onlineFilingAvailable": true` on those entries (see below).
+Verify **all four** official pages (each `addressSets` block and entry names
+its source in `officialSourceUrl`):
 
-## Entry format (`forms.I-765.filingAddresses[]`)
+1. [I-765 Direct Filing Addresses](https://www.uscis.gov/forms/all-forms/direct-filing-addresses-for-form-i-765-application-for-employment-authorization) — the direct category addresses
+2. [Non-family lockbox chart](https://www.uscis.gov/uscis-lockbox-filing-locations-chart) — the `NFB` address set
+3. [Family-based lockbox chart](https://www.uscis.gov/forms/all-forms/uscis-lockbox-filing-locations-chart-for-certain-family-based-forms) — the `FB` address set
+4. [VAWA/T/U filing locations](https://www.uscis.gov/Certain-VAWA-T-U-Filing-Locations) — the `VTU` address set
+
+Then edit `manifest.json` **here on github.com** (pencil icon) — fix anything
+that changed, update each checked entry's `lastVerifiedDate` (YYYY-MM-DD),
+commit. The app picks it up, no deploy needed. If USCIS announces online
+filing for more categories, set `"onlineFilingAvailable": true` on those
+entries. `tool/build_manifest.py` is the evidence-gated generator that
+produced this file (it aborts unless every address line appears verbatim on
+the downloaded official pages and the state groups match a fresh parse).
+
+## Format (`forms.I-765`)
+
+**`addressSets`** — each lockbox chart defined ONCE: `{ "NFB": { "byState":
+{ "AZ,CA,MN,OR,PA": {uspsAddress, courierAddress}, ... } } }`. Entries
+reference a set instead of duplicating 4 lockbox addresses each.
+
+**`filingAddresses[]`** — matched top-to-bottom; the FIRST entry whose
+`categories` contains the user's category AND whose `conditions` all hold
+wins. **Order matters:** condition-specific entries must come BEFORE that
+category's referral fallback.
 
 | Field | Meaning |
 |---|---|
-| `categories` | Exact category codes this entry covers, e.g. `["(c)(8)"]`. `["default"]` = fallback for any unmatched category. |
-| `uspsAddress` / `courierAddress` | Full mailing address, `\n`-separated lines. USPS vs FedEx/UPS/DHL differ — always fill both. |
-| `referOnly: true` | No address is shown; the app sends the user to `officialSourceUrl` (used when the address depends on state/country/case details). |
-| `abcMember` | `(c)(8)` only: `true` = ABC class member (Notice 5 letter), `false` = regular asylum applicant. |
-| `byReceiptPrefix` | `(c)(26)`: keys like `"EAC,LIN,MCT"` → address pair, routed by the H-1B receipt-number prefix. |
-| `byState` | Optional: keys like `"FL,GA,TX"` → address pair, routed by the user's state of residence. |
-| `onlineFilingAvailable` | Set `true` only when uscis.gov confirms online filing for the category; the app then shows a link to `onlineFilingUrl`. |
-| `note` | Optional bilingual `{en, es}` warning shown with the address. |
-| `lastVerifiedDate` | The date YOU last checked this entry against the official page. Shown to the user. |
+| `categories` | Exact category codes, e.g. `["(c)(8)"]`. `["default"]` = fallback for any unmatched category. |
+| `conditions` | `{questionId: requiredAnswer}` — ALL must match the user's answers. Routing questions in the app: `abc_settlement` (Yes/No), `c9_basis` (Family/Employment/VAWA-T-U/NotSure), `c9_receipt_type` (Yes/No/NotSure), `c10_filing` (EOIR-42/I-881/NotSure), `c11_immvi`, `c14_basis` (U/VAWA/General/NotSure), `c7_sact`. "NotSure" matches no condition entry → the user gets the referral fallback (fail-safe). |
+| `useAddressSet` | Name of an `addressSets` block — state-routed addresses without duplication. |
+| `uspsAddress` / `courierAddress` | Full mailing address, `\n`-separated. If one is missing (e.g. `(c)(24)` courier), that method falls back to the official link automatically. |
+| `byReceiptPrefix` | `(c)(26)`: keys like `"EAC,LIN,MCT"` → address pair. |
+| `byState` | Inline alternative to `useAddressSet`: keys like `"FL,GA"` → address pair. |
+| `referOnly: true` | No address; the app sends the user to `officialSourceUrl`. |
+| `onlineFilingAvailable` | Only `true` with uscis.gov/file-online evidence; shows a link to `onlineFilingUrl`. |
+| `note` | Optional bilingual `{en, es}` message shown with the result. |
+| `lastVerifiedDate` | The date YOU last checked this entry. Shown to the user. |
 | `officialSourceUrl` | The official page this entry was verified against. |
 
-## Seed data provenance
+## Data provenance
 
-Seeded 2026-07-05 from the official USCIS page (page's own "Last
-Reviewed/Updated: 03/03/2026"). Every address line was machine-checked to
-appear **verbatim** on the downloaded official page before committing.
-Categories whose address depends on state/country/case details are
-deliberately `referOnly` (no address is safer than a wrong address).
-`onlineFilingAvailable` is nowhere set yet — flip it per category only after
-checking [uscis.gov/file-online](https://www.uscis.gov/file-online).
+v1 seeded 2026-07-05; v2 (state charts + routing conditions) 2026-07-06.
+Sources and their own last-update dates at generation time: main page
+03/03/2026, non-family chart 10/11/2024, family chart 10/11/2024, VAWA/T/U
+02/05/2026. Every address line machine-checked **verbatim** against the
+downloaded official pages; state groups cross-checked against an independent
+parse of each chart (see `tool/build_manifest.py`). TPS/(a)(11)/diplomatic/
+ABC/(a)(16) remain `referOnly` by design — their location depends on
+country/case facts no static table can promise. `onlineFilingAvailable` is
+nowhere set yet — flip per category only after checking
+[uscis.gov/file-online](https://www.uscis.gov/file-online).
