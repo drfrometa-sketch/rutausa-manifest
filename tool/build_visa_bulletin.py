@@ -32,6 +32,15 @@ from html.parser import HTMLParser
 INDEX_URL = ('https://www.uscis.gov/green-card/green-card-processes-and-procedures/'
              'visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin')
 BASE = 'https://www.uscis.gov'
+
+# SECOND SOURCE (official, machine-fetchable): the Department of State's
+# own mirror of the Visa Bulletin on adoptions.state.gov — identical
+# content to travel.state.gov (which sits behind a human-verification
+# wall for machines). Each monthly page carries ALL FOUR charts: Final
+# Action Dates + Dates for Filing, for Family-Sponsored and
+# Employment-Based. Discovered 2026-09-05.
+DOS_BASE = 'https://adoptions.state.gov'
+DOS_INDEX_URL = DOS_BASE + '/content/travel/en/legal/visa-law0/visa-bulletin.html'
 UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/120 Safari/537.36')
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -243,6 +252,121 @@ def label_to_iso(label):
     return f'{m.group(2)}-{MONTHS.index(m.group(1)) + 1:02d}'
 
 
+# ---- Department of State charts (adoptions.state.gov mirror) ----------------
+class DosTableParser(HTMLParser):
+    """Top-level tables only (the bulletin nests decorative one-cell tables
+    inside chart cells); keeps the text preceding each table, which names
+    the chart: '...earlier than the final action date listed below' /
+    '...for filing applications for adjustment of status with USCIS'."""
+
+    def __init__(self):
+        super().__init__()
+        self.tables, self.depth, self.cur, self.row, self.cell, self.pre = [], 0, None, None, None, ''
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'table':
+            self.depth += 1
+            if self.depth == 1:
+                self.cur = {'pre': self.pre[-300:], 'rows': []}; self.pre = ''
+        elif self.depth == 1 and tag == 'tr':
+            self.row = []
+        elif self.depth == 1 and tag in ('td', 'th') and self.row is not None:
+            self.cell = ''
+
+    def handle_endtag(self, tag):
+        if tag == 'table':
+            if self.depth == 1 and self.cur is not None:
+                self.tables.append(self.cur); self.cur = None
+            self.depth -= 1
+        elif self.depth == 1 and tag in ('td', 'th') and self.cell is not None:
+            self.row.append(_norm(self.cell)); self.cell = None
+        elif self.depth == 1 and tag == 'tr' and self.row is not None:
+            if self.row: self.cur['rows'].append(self.row)
+            self.row = None
+
+    def handle_data(self, data):
+        if self.cell is not None: self.cell += data
+        elif self.depth == 0: self.pre += re.sub(r'\s+', ' ', data)
+
+
+def dos_month_links(index_raw):
+    """label ('September 2026') -> absolute URL, from the mirror index."""
+    out = {}
+    for href in re.findall(r'href="([^"]*visa-bulletin-for-([a-z]+)-(20\d\d)\.html)"', index_raw):
+        url, mon, year = href
+        label = f'{mon.capitalize()} {year}'
+        if label not in out:
+            out[label] = url if url.startswith('http') else DOS_BASE + url
+    return out
+
+
+def parse_dos_month(raw, label, anomalies):
+    """The four charts of one bulletin page -> {family: {finalAction,
+    datesForFiling}, employment: {...}}; each a {columns, rows} block with
+    values C/U/ISO/None. Raises when any of the four is missing."""
+    p = DosTableParser(); p.feed(raw)
+    found = {'family': {}, 'employment': {}}
+    for t in p.tables:
+        if not t['rows'] or len(t['rows'][0]) < 3: continue
+        first = t['rows'][0][0].lower().replace(' ', '')
+        group = 'family' if 'family' in first else 'employment' if 'employment' in first else None
+        if group is None: continue
+        pre = t['pre'].lower()
+        # 2015-2016 bulletins call the same chart's cutoff the "cut-off
+        # date listed below"; later ones say "final action date".
+        kind = ('finalAction' if 'final action date' in pre
+                or 'cut-off date listed below' in pre or 'cutoff date listed below' in pre
+                else 'datesForFiling' if 'for filing applications' in pre or 'dates for filing' in pre
+                else None)
+        if kind is None or kind in found[group]: continue
+        header, body = t['rows'][0], t['rows'][1:]
+        cols = [{'code': col_code(h), 'label': h} for h in header[1:]]
+        rows = []
+        for r in body:
+            if len(r) != len(header): raise ValueError(f'{label}/DOS {group} {kind}: ragged row {r}')
+            code = fam_code(r[0]) if group == 'family' else emp_code(r[0])
+            if code is None: raise ValueError(f'{label}/DOS {group}: unknown row {r[0]!r}')
+            values = {}
+            for c, cell in zip(cols, r[1:]):
+                v = cell_value(cell)
+                if v is None:
+                    anomalies.append({'month': label, 'source': 'dos', 'group': group,
+                                      'chart': kind, 'row': r[0], 'column': c['label'], 'raw': cell})
+                values[c['code']] = v
+            rows.append({'code': code, 'label': r[0], 'values': values})
+        found[group][kind] = {'columns': cols, 'rows': rows}
+    for g in ('family', 'employment'):
+        for k in ('finalAction', 'datesForFiling'):
+            if k not in found[g]: raise ValueError(f'{label}/DOS: {g} {k} chart not found')
+        codes = sorted(r['code'] for r in found[g]['finalAction']['rows'])
+        if g == 'family' and codes != ['F1', 'F2A', 'F2B', 'F3', 'F4']:
+            raise ValueError(f'{label}/DOS family rows {codes}')
+    return found
+
+
+def resolve_unspecified(month, dos):
+    """USCIS pages that never named the chart (Oct-Dec 2016 employment):
+    resolve by EVIDENCE — the USCIS table values must equal exactly one
+    of the two DOS charts for that month."""
+    for g in ('family', 'employment'):
+        grp = month[g]
+        if grp['chart'] != 'unspecified': continue
+        uscis = {r['code']: r['values'] for r in grp['rows']}
+        matches = []
+        for kind in ('finalAction', 'datesForFiling'):
+            dos_rows = {r['code']: r['values'] for r in dos[g][kind]['rows']}
+            if all(code in dos_rows and dos_rows[code].get('ALL') == v.get('ALL')
+                   and dos_rows[code].get('INDIA') == v.get('INDIA')
+                   and dos_rows[code].get('CHINA') == v.get('CHINA')
+                   for code, v in uscis.items()):
+                matches.append(kind)
+        if len(matches) == 1:
+            kind = 'finalActionDates' if matches[0] == 'finalAction' else 'datesForFiling'
+            grp['chart'] = kind
+            for r in grp['rows']: r['chart'] = kind
+            grp['chartResolvedBy'] = 'dos-match'
+
+
 # ---- gates -----------------------------------------------------------------
 def check(month):
     fam_codes = sorted(r['code'] for r in month['family']['rows'])
@@ -308,6 +432,34 @@ def main():
 
     if failures:
         sys.exit(f'ABORT: {len(failures)} month(s) failed gates — nothing written.')
+
+    # ---- Department of State charts for every month we have ----------------
+    dos_index = fetch(DOS_INDEX_URL, args.cache, 'dos_index')
+    if len(dos_index) < 5000: sys.exit('ABORT: could not fetch the DOS mirror index')
+    dos_links = dos_month_links(dos_index)
+    if len(dos_links) < 100: sys.exit(f'ABORT: only {len(dos_links)} DOS month links found')
+    dos_gaps, dos_failures = [], []
+    for month in months:
+        url = dos_links.get(month['label'])
+        if url is None:
+            dos_gaps.append(month['month']); month['dos'] = None; continue
+        try:
+            raw = fetch(url, args.cache, 'dos_' + re.sub(r'\W+', '_', month['label']))
+            if len(raw) < 5000: raise ValueError(f"{month['label']}/DOS: fetch failed ({len(raw)} bytes)")
+            dos = parse_dos_month(raw, month['label'], anomalies)
+            month['dos'] = dos
+            month['dosUrl'] = url
+            resolve_unspecified(month, dos)
+        except Exception as e:  # noqa: BLE001
+            dos_failures.append(str(e)); print(f'  FAIL {e}')
+    if dos_failures:
+        sys.exit(f'ABORT: {len(dos_failures)} DOS month(s) failed gates — nothing written.')
+    for g in dos_gaps:
+        print(f'  WARN DOS mirror lists no page for {g}')
+    still = [f"{m['month']}/{g}" for m in months for g in ('family', 'employment')
+             if m[g]['chart'] == 'unspecified']
+    if still: print(f'  WARN chart kind still unspecified after DOS matching: {still}')
+
     for a in anomalies:
         print(f'  WARN anomaly (kept raw, value null): {a}')
 
@@ -337,10 +489,16 @@ def main():
             'indexUrl': INDEX_URL,
             'note': 'Each month republishes the Department of State chart USCIS designated for that month; values verbatim.',
         },
+        'dosSource': {
+            'name': 'Department of State — Visa Bulletin (adoptions.state.gov mirror of travel.state.gov)',
+            'indexUrl': DOS_INDEX_URL,
+            'note': 'All four charts per month (Final Action Dates + Dates for Filing, family + employment); values verbatim.',
+        },
         'valueCodes': {'C': 'current', 'U': 'unavailable', 'date': 'ISO cutoff date',
                        'null': 'unparsable on the source page — see anomalies'},
         'anomalies': anomalies,
         'gaps': gaps,
+        'dosGaps': dos_gaps,
         'months': months,
     }
     with open(os.path.normpath(OUT_PATH), 'w', encoding='utf-8') as f:
