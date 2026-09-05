@@ -65,6 +65,47 @@ category's referral fallback.
 | `lastVerifiedDate` | The date YOU last checked this entry. Shown to the user. |
 | `officialSourceUrl` | The official page this entry was verified against. |
 
+## `visa-bulletin.v1.json` — monthly Visa Bulletin charts (auto-refreshed)
+
+Fetched by the app at
+`https://raw.githubusercontent.com/drfrometa-sketch/rutausa-manifest/main/visa-bulletin.v1.json`.
+
+**Source (official, machine-fetchable):** USCIS
+[Adjustment of Status Filing Charts from the Visa Bulletin](https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin)
+— the current month plus an archive back to October 2015. Each month page
+republishes the Department of State chart USCIS designated for that month
+(Dates for Filing or Final Action Dates) for Family-Sponsored and
+Employment-Based categories. `tool/build_visa_bulletin.py` parses those
+tables (nothing typed by hand) behind accuracy gates and ABORTS on any
+failure, so a broken source page can never publish a bad file.
+
+**Refresh:** `.github/workflows/visa-bulletin.yml` runs the generator on the
+16th, 20th and 24th of every month (USCIS posts the next month mid-month)
+and commits only when the data changed. Manual run: Actions → "Refresh visa
+bulletin data" → Run workflow. No monthly hand-editing needed.
+
+**Shape:** `months[]` sorted ascending, each `{month: "2026-09", label,
+uscisUrl, family: {chart, columns[], rows[]}, employment: {...}}`.
+`chart` is `datesForFiling` | `finalActionDates` | `mixed` (2020–early 2022
+months where USCIS split categories across charts — then each row carries
+its own `chart`) | `unspecified` (Oct–Dec 2016 employment: the source page
+never names the chart; recorded, not inferred). `columns[]` = chargeability
+areas `{code, label}` with the five standard codes `ALL, CHINA, INDIA,
+MEXICO, PHILIPPINES` always present (extra columns keep their generated
+code and verbatim label). `rows[]` = `{code, label, chart, values{colCode:
+"C" | "U" | "YYYY-MM-DD" | null}}`; family codes `F1 F2A F2B F3 F4`,
+employment `EB1..EB5` plus `EB3_OTHER_WORKERS`, `EB4_RELIGIOUS_WORKERS`,
+`EB5_RURAL/HIGH_UNEMPLOYMENT/INFRASTRUCTURE/REGIONAL_CENTER`.
+
+**Honesty fields:** `anomalies[]` lists every cell that could not be read
+as a date (e.g. USCIS's own typo `22DECT98`, Oct 2018; cells reading "Use
+Final Action Dates Chart above", Feb 2020) — value `null`, raw text kept.
+`gaps[]` lists months the source archive itself omits (`2021-05`).
+
+**App rules (mirror the manifest):** cache with TTL; on any failure show
+the official link, never a guessed date; every screen shows the bulletin
+month and that only USCIS/DOS decide.
+
 ## Data provenance
 
 v1 seeded 2026-07-05; v2 (state charts + routing conditions) 2026-07-06.
